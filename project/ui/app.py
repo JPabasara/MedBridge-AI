@@ -11,6 +11,7 @@ panel via a ``route_request`` session signal.
 
 from __future__ import annotations
 
+import logging
 import os
 import sys
 from pathlib import Path
@@ -66,6 +67,18 @@ def _bridge_secrets_to_env() -> None:
 
 
 _bridge_secrets_to_env()
+
+# Surface the app's own log markers (e.g. "Booking via Pydantic AI agent…",
+# "LLM router call failed — using heuristic") in the terminal. Streamlit's
+# --logger.level only configures streamlit.* loggers, so without this handler
+# the medbridge.* INFO lines are silently dropped.
+_mb_logger = logging.getLogger("medbridge")
+if not _mb_logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(asctime)s %(name)s %(levelname)s: %(message)s"))
+    _mb_logger.addHandler(_handler)
+    _mb_logger.setLevel(os.environ.get("MEDBRIDGE_LOG_LEVEL", "INFO"))
+    _mb_logger.propagate = False  # avoid double-printing via the root logger
 
 from project.db.db import init_db  # noqa: E402
 from project.ui import common  # noqa: E402

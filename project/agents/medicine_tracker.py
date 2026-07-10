@@ -82,6 +82,15 @@ def match_medicines(names: list[str]) -> tuple[list[int], list[str], list[str]]:
                 ln = close[0]
                 hit = next(((mid, n) for mid, n, x in lower_catalog if x == ln), None)
         if not hit:
+            # Fuzzy-match against the primary token too ('losartan' rather than
+            # 'losartan 50mg') — the dosage suffix dilutes full-name ratios below
+            # the cutoff for typos like 'lozartan' (0.667 vs 0.875 on the token).
+            primaries = [ln.split()[0] for _, _, ln in lower_catalog]
+            close = difflib.get_close_matches(q, primaries, n=1, cutoff=0.7)
+            if close:
+                idx = primaries.index(close[0])
+                hit = (lower_catalog[idx][0], lower_catalog[idx][1])
+        if not hit:
             # RAG fallback: vector-match misspellings/brands difflib missed.
             rag_name = _rag_resolve_medicine(raw)
             if rag_name:
