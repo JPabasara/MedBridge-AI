@@ -167,6 +167,7 @@ AGENTRIX26-TEAM18-Dream_4/
     │
     └── ui/
         ├── app.py              # Streamlit entry point (thin shell)
+        ├── supplier_portal.py  # Supplier-side concept demo (run on port 8502)
         ├── auth.py             # bcrypt login/signup/logout, language update
         ├── common.py           # Shared helpers: get_geo, lang_of, banners
         └── panels/
@@ -246,6 +247,29 @@ streamlit run project/ui/app.py
 ```
 
 The app will open at `http://localhost:8501`.
+
+---
+
+## Running the Supplier Portal (concept demo)
+
+The supplier side of the two-sided platform: pharmacies edit prices/stock and
+hospitals publish appointment slots **into the same database** the patient app
+reads — no third-party API involved, because the platform is the source of truth.
+
+Run it alongside the patient app (second terminal):
+
+```bash
+streamlit run project/ui/supplier_portal.py --server.port 8502
+```
+
+The portal opens at `http://localhost:8502`.
+
+**Try the demo moment:** in the Pharmacy dashboard pick *Union Chemists*, tick
+**In stock** for *Losartan 50mg*, press **📣 Publish changes** — then ask the
+patient app (port 8501) for the "price of Losartan": Union Chemists now appears.
+
+Optional: set `SUPPLIER_PASSCODE=...` in `project/.env` to gate the portal with
+a passcode. All data is SEED/demo data.
 
 ---
 
